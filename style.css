@@ -60,3 +60,6 @@ main {
     font-weight: bold;
     font-size: 14px;
 }
+.clash {
+    outline: 3px solid #ff3b3b;
+}
