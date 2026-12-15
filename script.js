@@ -20,36 +20,79 @@ for (let hour = START_HOUR; hour < END_HOUR; hour++) {
     }
 }
 
-const lessons = [
-    { name: "Intro to CS", day: 0, start: 9, end: 12, color: "#ff8fa3" },
-    { name: "Linear Algebra", day: 1, start: 8, end: 10, color: "#8ab4ff" },
-    { name: "Data Structures", day: 2, start: 12, end: 14, color: "#7fd1c7" },
-    { name: "Calculus 1", day: 3, start: 16, end: 19, color: "#f6c26b" },
-    { name: "Physics", day: 0, start: 11, end: 13, color: "#c3e88d" },
+const courses = [
+    { name: "Intro to CS", color: "#ff8fa3", groups: [
+        { day: 0, start: 9, end: 12 },
+        { day: 2, start: 14, end: 17 },
+    ]},
+    { name: "Linear Algebra", color: "#8ab4ff", groups: [
+        { day: 1, start: 8, end: 10 },
+        { day: 0, start: 10, end: 12 },
+    ]},
+    { name: "Data Structures", color: "#7fd1c7", groups: [
+        { day: 2, start: 12, end: 14 },
+        { day: 3, start: 9, end: 11 },
+    ]},
+    { name: "Physics", color: "#c3e88d", groups: [
+        { day: 0, start: 11, end: 13 },
+        { day: 4, start: 10, end: 12 },
+    ]},
 ];
 
 function isClash(a, b) {
     return a.day === b.day && a.start < b.end && b.start < a.end;
 }
 
-for (let i = 0; i < lessons.length; i++) {
-    for (let j = i + 1; j < lessons.length; j++) {
-        if (isClash(lessons[i], lessons[j])) {
-            lessons[i].clash = true;
-            lessons[j].clash = true;
+function findSchedules() {
+    const results = [];
+    const chosen = [];
+
+    function search(i) {
+        if (i === courses.length) {
+            results.push([...chosen]);
+            return;
         }
+
+        const course = courses[i];
+
+        for (const group of course.groups) {
+            const lesson = {
+                name: course.name,
+                color: course.color,
+                day: group.day,
+                start: group.start,
+                end: group.end,
+            };
+
+            const hasClash = chosen.some(other => isClash(lesson, other));
+
+            if (!hasClash) {
+                chosen.push(lesson);
+                search(i + 1);
+                chosen.pop();
+            }
+        }
+    }
+
+    search(0);
+    return results;
+}
+
+function drawSchedule(schedule) {
+    for (const lesson of schedule) {
+        const block = document.createElement("div");
+        block.className = "lesson";
+        block.textContent = lesson.name;
+        block.style.gridColumn = lesson.day + 2;
+        block.style.gridRow = (lesson.start - START_HOUR + 2) + " / " + (lesson.end - START_HOUR + 2);
+        block.style.background = lesson.color;
+        timetable.appendChild(block);
     }
 }
 
-for (const lesson of lessons) {
-    const block = document.createElement("div");
-    block.className = "lesson";
-    block.textContent = lesson.name;
-    block.style.gridColumn = lesson.day + 2;
-    block.style.gridRow = (lesson.start - START_HOUR + 2) + " / " + (lesson.end - START_HOUR + 2);
-    block.style.background = lesson.color;
-    if (lesson.clash) {
-        block.classList.add("clash");
-    }
-    timetable.appendChild(block);
+const schedules = findSchedules();
+document.getElementById("count").textContent = "Found " + schedules.length + " clash-free schedules";
+
+if (schedules.length > 0) {
+    drawSchedule(schedules[0]);
 }
