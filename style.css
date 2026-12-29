@@ -119,3 +119,63 @@ button:hover {
     color: #c9b9d4;
     margin: 0 0 16px;
 }
+.panel {
+    background: #24152b;
+    border: 1px solid #3a2742;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+}
+
+.panel h2 {
+    margin: 0 0 10px;
+    font-size: 20px;
+}
+
+.form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.form-row input,
+.form-row select {
+    background: #1a0f1f;
+    color: white;
+    border: 1px solid #3a2742;
+    border-radius: 6px;
+    padding: 8px;
+    font-size: 15px;
+}
+
+.form-row input {
+    flex: 1;
+    min-width: 200px;
+}
+
+#form-message {
+    color: #ff8fa3;
+    min-height: 1.2em;
+    margin: 8px 0 0;
+}
+
+.hint {
+    color: #c9b9d4;
+    font-size: 14px;
+    margin: 4px 0 10px;
+}
+
+#course-list {
+    padding-left: 20px;
+    margin: 0 0 12px;
+}
+
+#course-list li {
+    margin-bottom: 6px;
+}
+
+button.small {
+    padding: 4px 10px;
+    font-size: 14px;
+    margin-left: 8px;
+}

@@ -3,6 +3,8 @@ const timetable = document.getElementById("timetable");
 const START_HOUR = 8;
 const END_HOUR = 20;
 const DAYS = 5;
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu"];
+const COLORS = ["#ff8fa3", "#8ab4ff", "#7fd1c7", "#c3e88d", "#f6c26b", "#b7a3d6", "#f7a072", "#e6a8f0"];
 
 for (let hour = START_HOUR; hour < END_HOUR; hour++) {
     const time = document.createElement("div");
@@ -20,7 +22,17 @@ for (let hour = START_HOUR; hour < END_HOUR; hour++) {
     }
 }
 
-const courses = [
+for (let h = START_HOUR; h <= END_HOUR; h++) {
+    const label = h.toString().padStart(2, "0") + ":00";
+    if (h < END_HOUR) {
+        document.getElementById("course-start").add(new Option(label, h));
+    }
+    if (h > START_HOUR) {
+        document.getElementById("course-end").add(new Option(label, h));
+    }
+}
+
+const SAMPLE_COURSES = [
     { name: "Intro to CS", color: "#ff8fa3", groups: [
         { day: 0, start: 9, end: 12 },
         { day: 2, start: 14, end: 17 },
@@ -38,6 +50,28 @@ const courses = [
         { day: 4, start: 10, end: 12 },
     ]},
 ];
+
+function loadCourses() {
+    try {
+        const saved = localStorage.getItem("courses");
+        if (saved) {
+            return JSON.parse(saved);
+        }
+    } catch (error) {
+        // If the browser blocks storage, just use the sample courses
+    }
+    return JSON.parse(JSON.stringify(SAMPLE_COURSES));
+}
+
+function saveCourses() {
+    try {
+        localStorage.setItem("courses", JSON.stringify(courses));
+    } catch (error) {
+        // Saving is optional, so ignore errors
+    }
+}
+
+let courses = loadCourses();
 
 function isClash(a, b) {
     return a.day === b.day && a.start < b.end && b.start < a.end;
@@ -61,6 +95,10 @@ function fits(group, c) {
 }
 
 function findSchedules() {
+    if (courses.length === 0) {
+        return [];
+    }
+
     const c = getConstraints();
     const results = [];
     const chosen = [];
@@ -140,11 +178,44 @@ function drawSchedule(schedule) {
     }
 }
 
+function renderCourseList() {
+    const list = document.getElementById("course-list");
+    list.innerHTML = "";
+
+    courses.forEach((course, index) => {
+        const item = document.createElement("li");
+        const times = course.groups
+            .map(g => DAY_NAMES[g.day] + " " + g.start + ":00-" + g.end + ":00")
+            .join(" or ");
+        item.textContent = course.name + ": " + times;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "small";
+        deleteButton.textContent = "Delete";
+        deleteButton.addEventListener("click", () => {
+            courses.splice(index, 1);
+            saveCourses();
+            renderCourseList();
+            update();
+        });
+
+        item.appendChild(deleteButton);
+        list.appendChild(item);
+    });
+}
+
 let schedules = [];
 let current = 0;
 
 function show() {
     document.querySelectorAll(".lesson").forEach(block => block.remove());
+
+    if (courses.length === 0) {
+        document.getElementById("count").textContent = "Add a course to get started";
+        document.getElementById("stats").textContent = "";
+        return;
+    }
 
     if (schedules.length === 0) {
         document.getElementById("count").textContent = "No schedule fits your constraints";
@@ -173,6 +244,49 @@ function update() {
     show();
 }
 
+document.getElementById("course-form").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const name = document.getElementById("course-name").value.trim();
+    const day = Number(document.getElementById("course-day").value);
+    const start = Number(document.getElementById("course-start").value);
+    const end = Number(document.getElementById("course-end").value);
+    const message = document.getElementById("form-message");
+
+    if (name === "") {
+        message.textContent = "Please enter a course name.";
+        return;
+    }
+
+    if (end <= start) {
+        message.textContent = "End time must be after start time.";
+        return;
+    }
+
+    let course = courses.find(c => c.name === name);
+
+    if (!course) {
+        course = { name: name, color: COLORS[courses.length % COLORS.length], groups: [] };
+        courses.push(course);
+    }
+
+    course.groups.push({ day: day, start: start, end: end });
+
+    saveCourses();
+    renderCourseList();
+    update();
+
+    message.textContent = "Added " + name + ".";
+    document.getElementById("course-name").value = "";
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+    courses = JSON.parse(JSON.stringify(SAMPLE_COURSES));
+    saveCourses();
+    renderCourseList();
+    update();
+});
+
 document.getElementById("next").addEventListener("click", () => {
     if (schedules.length === 0) return;
     current = (current + 1) % schedules.length;
@@ -189,4 +303,5 @@ document.querySelectorAll(".constraints input, .constraints select").forEach(ele
     element.addEventListener("change", update);
 });
 
+renderCourseList();
 update();

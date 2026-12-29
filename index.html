@@ -13,6 +13,27 @@
 </header>
 
 <main>
+    <form class="panel" id="course-form">
+        <h2>Add a course</h2>
+        <div class="form-row">
+            <input id="course-name" placeholder="Course name, e.g. Calculus 1">
+            <select id="course-day">
+                <option value="0">Sun</option>
+                <option value="1">Mon</option>
+                <option value="2">Tue</option>
+                <option value="3">Wed</option>
+                <option value="4">Thu</option>
+            </select>
+            <select id="course-start"></select>
+            <select id="course-end"></select>
+            <button type="submit">Add</button>
+        </div>
+        <p id="form-message"></p>
+        <p class="hint">Add the same course name again to give it another time option.</p>
+        <ul id="course-list"></ul>
+        <button type="button" id="reset" class="small">Reset to sample courses</button>
+    </form>
+
     <div class="constraints">
         <span>Days off:</span>
         <label><input type="checkbox" class="day-off" value="0"> Sun</label>
