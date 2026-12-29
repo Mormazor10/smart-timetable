@@ -91,8 +91,29 @@ function drawSchedule(schedule) {
 }
 
 const schedules = findSchedules();
-document.getElementById("count").textContent = "Found " + schedules.length + " clash-free schedules";
+let current = 0;
 
-if (schedules.length > 0) {
-    drawSchedule(schedules[0]);
+function show() {
+    document.querySelectorAll(".lesson").forEach(block => block.remove());
+
+    if (schedules.length === 0) {
+        document.getElementById("count").textContent = "No clash-free schedule found";
+        return;
+    }
+
+    drawSchedule(schedules[current]);
+    document.getElementById("count").textContent =
+        "Schedule " + (current + 1) + " of " + schedules.length;
 }
+
+document.getElementById("next").addEventListener("click", () => {
+    current = (current + 1) % schedules.length;
+    show();
+});
+
+document.getElementById("prev").addEventListener("click", () => {
+    current = (current - 1 + schedules.length) % schedules.length;
+    show();
+});
+
+show();
