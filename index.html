@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Timetable</title>
@@ -13,12 +13,41 @@
 </header>
 
 <main>
+    <div class="constraints">
+        <span>Days off:</span>
+        <label><input type="checkbox" class="day-off" value="0"> Sun</label>
+        <label><input type="checkbox" class="day-off" value="1"> Mon</label>
+        <label><input type="checkbox" class="day-off" value="2"> Tue</label>
+        <label><input type="checkbox" class="day-off" value="3"> Wed</label>
+        <label><input type="checkbox" class="day-off" value="4"> Thu</label>
+
+        <label>Not before
+            <select id="from">
+                <option value="8">08:00</option>
+                <option value="9">09:00</option>
+                <option value="10">10:00</option>
+                <option value="11">11:00</option>
+            </select>
+        </label>
+
+        <label>Not after
+            <select id="to">
+                <option value="20">20:00</option>
+                <option value="19">19:00</option>
+                <option value="18">18:00</option>
+                <option value="17">17:00</option>
+                <option value="16">16:00</option>
+            </select>
+        </label>
+    </div>
+
     <div class="controls">
         <button id="prev">← Previous</button>
         <p id="count"></p>
         <button id="next">Next →</button>
     </div>
-        <div class="timetable" id="timetable">
+
+    <div class="timetable" id="timetable">
         <div class="corner"></div>
         <div class="day">Sun</div>
         <div class="day">Mon</div>
@@ -27,6 +56,7 @@
         <div class="day">Thu</div>
     </div>
 </main>
+
 <script src="script.js"></script>
 </body>
 </html>

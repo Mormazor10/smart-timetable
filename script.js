@@ -43,7 +43,25 @@ function isClash(a, b) {
     return a.day === b.day && a.start < b.end && b.start < a.end;
 }
 
+function getConstraints() {
+    const daysOff = [];
+    document.querySelectorAll(".day-off:checked").forEach(box => {
+        daysOff.push(Number(box.value));
+    });
+
+    return {
+        daysOff: daysOff,
+        from: Number(document.getElementById("from").value),
+        to: Number(document.getElementById("to").value),
+    };
+}
+
+function fits(group, c) {
+    return !c.daysOff.includes(group.day) && group.start >= c.from && group.end <= c.to;
+}
+
 function findSchedules() {
+    const c = getConstraints();
     const results = [];
     const chosen = [];
 
@@ -56,6 +74,10 @@ function findSchedules() {
         const course = courses[i];
 
         for (const group of course.groups) {
+            if (!fits(group, c)) {
+                continue;
+            }
+
             const lesson = {
                 name: course.name,
                 color: course.color,
@@ -90,14 +112,14 @@ function drawSchedule(schedule) {
     }
 }
 
-const schedules = findSchedules();
+let schedules = [];
 let current = 0;
 
 function show() {
     document.querySelectorAll(".lesson").forEach(block => block.remove());
 
     if (schedules.length === 0) {
-        document.getElementById("count").textContent = "No clash-free schedule found";
+        document.getElementById("count").textContent = "No schedule fits your constraints";
         return;
     }
 
@@ -106,14 +128,26 @@ function show() {
         "Schedule " + (current + 1) + " of " + schedules.length;
 }
 
+function update() {
+    schedules = findSchedules();
+    current = 0;
+    show();
+}
+
 document.getElementById("next").addEventListener("click", () => {
+    if (schedules.length === 0) return;
     current = (current + 1) % schedules.length;
     show();
 });
 
 document.getElementById("prev").addEventListener("click", () => {
+    if (schedules.length === 0) return;
     current = (current - 1 + schedules.length) % schedules.length;
     show();
 });
 
-show();
+document.querySelectorAll(".constraints input, .constraints select").forEach(element => {
+    element.addEventListener("change", update);
+});
+
+update();

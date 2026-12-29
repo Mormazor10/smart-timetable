@@ -91,3 +91,27 @@ button {
 button:hover {
     background: #ffb3c1;
 }
+.constraints {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    background: #24152b;
+    border: 1px solid #3a2742;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+}
+
+.constraints label {
+    cursor: pointer;
+}
+
+.constraints select {
+    background: #1a0f1f;
+    color: white;
+    border: 1px solid #3a2742;
+    border-radius: 6px;
+    padding: 6px;
+    font-size: 15px;
+}
