@@ -115,3 +115,7 @@ button:hover {
     padding: 6px;
     font-size: 15px;
 }
+#stats {
+    color: #c9b9d4;
+    margin: 0 0 16px;
+}

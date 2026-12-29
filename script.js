@@ -100,6 +100,34 @@ function findSchedules() {
     return results;
 }
 
+function score(schedule) {
+    const byDay = {};
+    let hours = 0;
+
+    for (const lesson of schedule) {
+        if (!byDay[lesson.day]) {
+            byDay[lesson.day] = [];
+        }
+        byDay[lesson.day].push(lesson);
+        hours += lesson.end - lesson.start;
+    }
+
+    let gaps = 0;
+
+    for (const day in byDay) {
+        const list = byDay[day].sort((a, b) => a.start - b.start);
+        for (let k = 1; k < list.length; k++) {
+            gaps += list[k].start - list[k - 1].end;
+        }
+    }
+
+    return {
+        days: Object.keys(byDay).length,
+        gaps: gaps,
+        hours: hours,
+    };
+}
+
 function drawSchedule(schedule) {
     for (const lesson of schedule) {
         const block = document.createElement("div");
@@ -120,16 +148,27 @@ function show() {
 
     if (schedules.length === 0) {
         document.getElementById("count").textContent = "No schedule fits your constraints";
+        document.getElementById("stats").textContent = "";
         return;
     }
 
-    drawSchedule(schedules[current]);
+    const schedule = schedules[current];
+    drawSchedule(schedule);
+
     document.getElementById("count").textContent =
         "Schedule " + (current + 1) + " of " + schedules.length;
+
+    const s = score(schedule);
+    document.getElementById("stats").textContent =
+        s.days + " days on campus · " + s.gaps + " gap hours · " + s.hours + " weekly hours";
 }
 
 function update() {
     schedules = findSchedules();
+
+    const sortBy = document.getElementById("sort").value;
+    schedules.sort((a, b) => score(a)[sortBy] - score(b)[sortBy]);
+
     current = 0;
     show();
 }

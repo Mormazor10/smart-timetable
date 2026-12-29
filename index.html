@@ -39,6 +39,13 @@
                 <option value="16">16:00</option>
             </select>
         </label>
+
+        <label>Sort by
+            <select id="sort">
+                <option value="days">Fewest days on campus</option>
+                <option value="gaps">Fewest gap hours</option>
+            </select>
+        </label>
     </div>
 
     <div class="controls">
@@ -46,6 +53,8 @@
         <p id="count"></p>
         <button id="next">Next →</button>
     </div>
+
+    <p id="stats"></p>
 
     <div class="timetable" id="timetable">
         <div class="corner"></div>
